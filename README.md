@@ -39,6 +39,22 @@ Predicts sleep disorder diagnosis (None, Insomnia, or Sleep Apnea) from lifestyl
 
 > Note: A single-split test accuracy of 0.987 was observed but is not the headline result. With n=75 test samples, single-split estimates are high-variance. 5-fold CV on the full dataset is the reliable generalization estimate.
 
+### Why didn't tuned XGBoost win?
+
+Despite hyperparameter tuning via `RandomizedSearchCV`, XGBoost (0.9011 ± 0.0409) did not
+outperform Gradient Boosting (0.9145 ± 0.0298). This is expected given the constraints:
+
+- **Limited search budget:** `n_iter=20` with `cv=3` explores only a small slice of
+  XGBoost's large hyperparameter space.
+- **Small data:** with ~299 training rows split 3 ways, each validation fold holds only
+  ~100 samples, making the tuning signal noisy.
+- **XGBoost's variance on small datasets:** without a wider search, XGBoost tends to overfit
+  the training folds rather than generalize better than Gradient Boosting's defaults.
+
+The takeaway: on small datasets, a more aggressively tuned model is not automatically the
+better choice. Cross-validated stability (Gradient Boosting's lower std) is a more reliable
+selection criterion here than peak single-split accuracy.
+
 ---
 
 ## Key Findings
